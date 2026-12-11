@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import Timer from './components/timer/timer.jsx';
 import './styles.css';
 import * as serviceWorkerRegistration from './serviceWorkerRegistration';
@@ -127,111 +126,69 @@ const App = () => {
     setExercises(updatedExercises);
   };
 
-  const onDragEnd = (result) => {
-    if (!result.destination) return;
-
-    const { source, destination } = result;
-    const sourceDayIndex = parseInt(source.droppableId.split('-')[1]);
-    const destinationDayIndex = parseInt(destination.droppableId.split('-')[1]);
-
-    if (sourceDayIndex !== destinationDayIndex) return;
-
-    const updatedDayExercises = Array.from(exercises[sourceDayIndex].exercises);
-    const [movedExercise] = updatedDayExercises.splice(source.index, 1);
-    updatedDayExercises.splice(destination.index, 0, movedExercise);
-
-    const updatedExercises = exercises.map((day, dIdx) => {
-      if (dIdx === sourceDayIndex) {
-        return {
-          ...day,
-          exercises: updatedDayExercises
-        };
-      }
-      return day;
-    });
-
-    setExercises(updatedExercises);
-  };
-
   return (
     <div className="container">
       <h1 className="text-xl font-bold mb-4 centered">Rutina de Entrenamiento</h1>
-      <DragDropContext onDragEnd={onDragEnd}>
-        {exercises.map((day, dayIndex) => (
-          <div key={dayIndex} className="day-container centered">
-            <h2 className="text-lg font-bold centered">{day.day}</h2>
-            <Droppable droppableId={`droppable-${dayIndex}`}>
-              {(provided) => (
-                <div ref={provided.innerRef} {...provided.droppableProps}>
-                  {day.exercises.map((exercise, exerciseIndex) => (
-                    <Draggable key={exercise.id} draggableId={exercise.id} index={exerciseIndex}>
-                      {(provided) => (
-                        <div
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          {...provided.dragHandleProps}
-                          className="draggable-item"
-                        >
-                          <div className="card mb-4">
-                            <div className="card-content">
-                              <p className="font-semibold text-left">{exercise.name}</p>
-                              <div className="exercise-inputs">
-                                <div className="input-group">
-                                  <label>Series: </label>
-                                  <input
-                                    type="number"
-                                    value={exercise.sets}
-                                    onChange={(e) => handleInputChange(dayIndex, exerciseIndex, 'sets', e.target.value)}
-                                  />
-                                </div>
-                                <div className="input-group">
-                                  <label>Reps: </label>
-                                  <input
-                                    type="number"
-                                    value={exercise.reps}
-                                    onChange={(e) => handleInputChange(dayIndex, exerciseIndex, 'reps', e.target.value)}
-                                  />
-                                </div>
-                                <div className="input-group">
-                                  <label>Peso: </label>
-                                  <input
-                                    type="text"
-                                    value={Array.isArray(exercise.weight) ? exercise.weight.join(',') : exercise.weight}
-                                    onChange={(e) => handleInputChange(dayIndex, exerciseIndex, 'weight', e.target.value)}
-                                  />
-                                </div>
-                                <div className="input-group">
-                                  <label>Notas: </label>
-                                  <input
-                                    type="text"
-                                    value={exercise.notes || ""}
-                                    onChange={(e) => handleInputChange(dayIndex, exerciseIndex, 'notes', e.target.value)}
-                                  />
-                                </div>
-                              </div>
-                              <div className="timer-small">
-                                <Timer />
-                              </div>
-                              <div className="button-container mt-2">
-                                <div className="move-buttons">
-                                  <button onClick={() => moveExercise(dayIndex, exerciseIndex, -1)} className="btn btn-blue mr-2">Subir</button>
-                                  <button onClick={() => moveExercise(dayIndex, exerciseIndex, 1)} className="btn btn-blue">Bajar</button>
-                                </div>
-                                <button onClick={() => handleRemoveExercise(dayIndex, exerciseIndex)} className="btn btn-red mt-2">Eliminar</button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </Draggable>
-                  ))}
-                  {provided.placeholder}
+      {exercises.map((day, dayIndex) => (
+        <div key={dayIndex} className="day-container centered">
+          <h2 className="text-lg font-bold centered">{day.day}</h2>
+          <div>
+            {day.exercises.map((exercise, exerciseIndex) => (
+              <div key={exercise.id} className="draggable-item">
+                <div className="card mb-4">
+                  <div className="card-content">
+                    <p className="font-semibold text-left">{exercise.name}</p>
+                    <div className="exercise-inputs">
+                      <div className="input-group">
+                        <label>Series: </label>
+                        <input
+                          type="number"
+                          value={exercise.sets}
+                          onChange={(e) => handleInputChange(dayIndex, exerciseIndex, 'sets', e.target.value)}
+                        />
+                      </div>
+                      <div className="input-group">
+                        <label>Reps: </label>
+                        <input
+                          type="number"
+                          value={exercise.reps}
+                          onChange={(e) => handleInputChange(dayIndex, exerciseIndex, 'reps', e.target.value)}
+                        />
+                      </div>
+                      <div className="input-group">
+                        <label>Peso: </label>
+                        <input
+                          type="text"
+                          value={Array.isArray(exercise.weight) ? exercise.weight.join(',') : exercise.weight}
+                          onChange={(e) => handleInputChange(dayIndex, exerciseIndex, 'weight', e.target.value)}
+                        />
+                      </div>
+                      <div className="input-group">
+                        <label>Notas: </label>
+                        <input
+                          type="text"
+                          value={exercise.notes || ""}
+                          onChange={(e) => handleInputChange(dayIndex, exerciseIndex, 'notes', e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <div className="timer-small">
+                      <Timer />
+                    </div>
+                    <div className="button-container mt-2">
+                      <div className="move-buttons">
+                        <button onClick={() => moveExercise(dayIndex, exerciseIndex, -1)} className="btn btn-blue mr-2">Subir</button>
+                        <button onClick={() => moveExercise(dayIndex, exerciseIndex, 1)} className="btn btn-blue">Bajar</button>
+                      </div>
+                      <button onClick={() => handleRemoveExercise(dayIndex, exerciseIndex)} className="btn btn-red mt-2">Eliminar</button>
+                    </div>
+                  </div>
                 </div>
-              )}
-            </Droppable>
+              </div>
+            ))}
           </div>
-        ))}
-      </DragDropContext>
+        </div>
+      ))}
       <div className="new-exercise-form mt-6">
         <h3>Añadir Nuevo Ejercicio</h3>
         <div>
